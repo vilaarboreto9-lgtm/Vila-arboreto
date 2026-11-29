@@ -131,8 +131,8 @@ var MNAV=[['mhome','Início','🏠'],['com','Comunicados','📢'],['acc','Contro
 var ANAV=[['ass','Assistente','🎙️'],['age','Agenda','📅'],['tar','Tarefas','✅'],['adm','Administração','⚙️'],['aud','Auditoria','🔒']];
 var TREE='<svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><g fill="#d9b73e"><ellipse cx="23" cy="9" rx="4" ry="7"/><ellipse cx="14" cy="14" rx="4" ry="6.5" transform="rotate(-40 14 14)"/><ellipse cx="32" cy="14" rx="4" ry="6.5" transform="rotate(40 32 14)"/><ellipse cx="9" cy="23" rx="3.5" ry="6" transform="rotate(-65 9 23)"/><ellipse cx="37" cy="23" rx="3.5" ry="6" transform="rotate(65 37 23)"/><rect x="21.6" y="18" width="2.8" height="20" rx="1.4"/></g></svg>';
 function head(){
- var who=st.role==='por'?'Portaria':st.role==='adm'?(st.user?st.user.nome:'Administrador'):(window.ME&&window.ME.nome?String(window.ME.nome).split(' ')[0]:'Morador');
- return '<header class="hdr"><button class="ic" data-go="'+(st.role==='adm'?'splash':st.role==='por'?'pacc':'mhome')+'" aria-label="Início">☰</button><div class="brand">'+TREE+'<span class="v">VILA</span><div class="a">ARBORETO</div><small>CONDOMÍNIO</small></div><button class="who" data-go="splash"><b>👤</b>Olá,<br>'+who+' ▾</button></header>';
+ var who=st.role==='por'?(window.ME&&window.ME.role==='adm'&&st.user?st.user.nome:'Portaria'):st.role==='adm'?(st.user?st.user.nome:'Administrador'):(window.ME&&window.ME.nome?String(window.ME.nome).split(' ')[0]:'Morador');
+ return '<header class="hdr"><button class="ic" data-go="'+(window.ME&&window.ME.role==='adm'?'splash':st.role==='por'?'pacc':'mhome')+'" aria-label="Início">☰</button><div class="brand">'+TREE+'<span class="v">VILA</span><div class="a">ARBORETO</div><small>CONDOMÍNIO</small></div><button class="who" data-go="splash"><b>👤</b>Olá,<br>'+who+' ▾</button></header>';
 }
 function cards(list){
  return '<div class="grid">'+list.map(function(c){
@@ -770,7 +770,7 @@ function tvView(){
 function render(){
  if(st.sc==='login'||st.sc==='newpw'){app.innerHTML=loginView();return;}
  if(st.sc==='splash'){
-  app.innerHTML='<div class="sp"><div class="top">'+TREE.replace('width="46" height="40"','width="78" height="68"')+'<div class="v">VILA</div><div class="a">ARBORETO</div><small>CONDOMÍNIO</small></div><div class="mid">'+(window.ME&&window.ME.role==='portaria'?'':(window.ME&&window.ME.role==='morador'?'':'<button class="gold" data-role="adm"><span>⚙️</span>Administração</button>')+'<button class="gold" data-role="mor"><span>👥</span>Moradores</button>')+'<button class="back" data-act="signout" style="width:100%">Sair da conta</button></div><div class="bot"></div></div>';
+  app.innerHTML='<div class="sp"><div class="top">'+TREE.replace('width="46" height="40"','width="78" height="68"')+'<div class="v">VILA</div><div class="a">ARBORETO</div><small>CONDOMÍNIO</small></div><div class="mid">'+(window.ME&&window.ME.role==='portaria'?'':(window.ME&&window.ME.role==='morador'?'':'<button class="gold" data-role="adm"><span>⚙️</span>Administração</button>')+'<button class="gold" data-role="mor"><span>👥</span>Moradores</button>')+(window.ME&&window.ME.role==='adm'?'<button class="gold" data-role="por"><span>🛂</span>Portaria</button>':'')+'<button class="back" data-act="signout" style="width:100%">Sair da conta</button></div><div class="bot"></div></div>';
   return;
  }
  var nav=navFor();
@@ -784,7 +784,7 @@ function render(){
 app.addEventListener('click',function(e){
  var el=e.target.closest('[data-go],[data-role],[data-act],[data-task],[data-vid],[data-fdel],[data-pdel],[data-ech],[data-tvi],[data-tvdel],[data-gdel],[data-ktask],[data-kdel],[data-qans],[data-qdis],[data-qdel],[data-mdel],[data-medit],[data-mtp],[data-rdel],[data-rok],[data-rno],[data-xdel],[data-atab],[data-pconf],[data-pref],[data-psend],[data-pliber],[data-pthr]');
  if(!el)return;
- if(el.dataset.role){if(window.ME&&window.ME.role==='portaria'){return;}if(el.dataset.role==='adm'&&window.ME&&window.ME.role==='morador'){return;}if(el.dataset.role==='adm'&&!st.user){LG.msg='';st.sc='login';}else{st.role=el.dataset.role;st.sc=st.role==='adm'?'adm':'mhome';}}
+ if(el.dataset.role){if(window.ME&&window.ME.role==='portaria'){return;}if((el.dataset.role==='adm'||el.dataset.role==='por')&&window.ME&&window.ME.role==='morador'){return;}if(el.dataset.role==='adm'&&!st.user){LG.msg='';st.sc='login';}else{st.role=el.dataset.role;st.sc=st.role==='adm'?'adm':st.role==='por'?'pacc':'mhome';}}
  else if(el.dataset.go){st.sc=el.dataset.go;if(st.sc==='splash'){st.role=null;M=[];}}
  else if(el.dataset.vid!==undefined){st.cur=+el.dataset.vid;}
  else if(el.dataset.task!==undefined){var t=D.tasks[+el.dataset.task];t.ok=!t.ok;}
@@ -1231,6 +1231,7 @@ function chatBox(msgs,me){
 }
 /* ---------- morador ---------- */
 function accView(){
+ if(window.ME&&window.ME.role!=='morador')return '<h2>Controle de Acesso</h2><p class="note">Esta tela é usada pelos moradores. Para ver e atender os pedidos, abra a aba Portaria.</p>';
  var h='<h2>Controle de Acesso</h2><div class="chips" style="margin-bottom:10px"><button class="chip'+(AC.tab==='acc'?' on':'')+'" data-atab="acc">Acessos</button><button class="chip'+(AC.tab==='chat'?' on':'')+'" data-atab="chat">Chat com a portaria'+(AC.myMeta&&AC.myMeta.unreadM?' ●':'')+'</button></div>';
  if(AC.tab==='chat'){
   return h+'<div id="cm">'+chatBox(AC.msgs,'morador')+'</div><div class="abar"><input id="rci" placeholder="Escreva para a portaria…" autocomplete="off"><button data-act="ac-csend" aria-label="Enviar">➤</button></div>';
@@ -1447,10 +1448,12 @@ function authMsg(e){const c=(e&&e.code)||'';
  if(c.includes('network'))return 'Sem conexão com a internet.';
  return 'Não foi possível concluir. Tente de novo.';}
 function draw(){
+ if(['home','adm','por','morin'].includes(mode))mode='login';
  gate.hidden=false;let f='';
  const v=i=>E(vals[i]||'');
  if(mode==='load')f='<p class="gn">Carregando…</p>';
- else if(mode==='home')f=`<p class="gn" style="font-size:18px;margin:6px 0 14px">Como você quer entrar?</p><button class="gb" data-g="goadm">⚙️ Administração</button><button class="gb" data-g="gomor" style="margin-top:12px">👥 Moradores</button><button class="gb" data-g="gopor" style="margin-top:12px">🛂 Portaria</button>`;
+ else if(mode==='login')f=`<label for="ge">Usuário ou e-mail</label><input id="ge" type="text" autocapitalize="none" autocomplete="username" value="${v('ge')}"><label for="gp">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="gb" data-g="in"${busy?' disabled':''}>${busy?'Entrando…':'Entrar'}</button><button class="gl" data-g="forgot">Esqueci minha senha</button><button class="gl" data-g="goreg">Primeiro acesso (cadastro)</button>`;
+ else if(mode==='home__')f=`<p class="gn" style="font-size:18px;margin:6px 0 14px">Como você quer entrar?</p><button class="gb" data-g="goadm">⚙️ Administração</button><button class="gb" data-g="gomor" style="margin-top:12px">👥 Moradores</button><button class="gb" data-g="gopor" style="margin-top:12px">🛂 Portaria</button>`;
  else if(mode==='adm')f=`<p class="gn" style="margin:0 0 4px">Administração</p><label for="ge">Usuário</label><input id="ge" type="text" autocapitalize="none" autocomplete="username" placeholder="Ex.: Alessandra" value="${v('ge')}"><label for="gp">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="gb" data-g="in"${busy?' disabled':''}>${busy?'Entrando…':'Entrar'}</button><button class="gl" data-g="home">‹ Voltar</button>`;
  else if(mode==='por')f=`<p class="gn" style="margin:0 0 4px">Portaria</p><label for="ge">Usuário</label><input id="ge" type="text" autocapitalize="none" autocomplete="username" placeholder="Portaria" value="${v('ge')}"><label for="gp">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="gb" data-g="in"${busy?' disabled':''}>${busy?'Entrando…':'Entrar'}</button><button class="gl" data-g="home">‹ Voltar</button>`;
  else if(mode==='morin')f=`<p class="gn" style="margin:0 0 4px">Moradores</p><label for="ge">E-mail</label><input id="ge" type="email" autocapitalize="none" autocomplete="email" value="${v('ge')}"><label for="gp">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="gb" data-g="in"${busy?' disabled':''}>${busy?'Entrando…':'Entrar'}</button><button class="gl" data-g="forgot">Esqueci minha senha</button><button class="gl" data-g="goreg">Primeiro acesso (cadastro)</button><button class="gl" data-g="home">‹ Voltar</button>`;
@@ -1487,10 +1490,9 @@ async function proceed(u){
 }
 async function doIn(){
  const raw=vals.ge||'',pe=document.getElementById('gp'),pw=pe?pe.value:'';
- door=mode==='adm'?'adm':mode==='por'?'por':'mor';
- if(!raw||!pw){msg=(door==='adm'||door==='por')?'Digite o usuário e a senha.':'Digite o e-mail e a senha.';draw();return}
- if(door==='mor'&&!raw.includes('@')){msg='Moradores entram com o e-mail do cadastro.';draw();return}
- const em=toEmail(raw);
+ door=null;
+ if(!raw||!pw){msg='Digite o usuário ou e-mail e a senha.';draw();return}
+  const em=toEmail(raw);
  pendingDefault=(pw==='123456');busy=true;msg='';draw();
  try{await signInWithEmailAndPassword(auth,em,pw)}catch(e){pendingDefault=false;msg=authMsg(e);busy=false;draw()}
 }
@@ -1509,7 +1511,7 @@ async function doReg(){
 }
 async function doForgot(){
  const em=vals.ge||'';
- if(!em||!em.includes('@')){msg='Digite o seu e-mail acima e toque de novo.';draw();return}
+ if(!em||!em.includes('@')){msg=em?'Para Alessandra, Rodrigo ou Portaria, peça ajuda a quem cuida do Firebase do condomínio.':'Digite o seu e-mail acima e toque de novo.';draw();return}
  try{await sendPasswordResetEmail(auth,em)}catch(e){}
  msg='Se esse e-mail tiver conta, enviamos o link para criar uma nova senha.';draw();
 }
@@ -1532,10 +1534,10 @@ gate.addEventListener('change',async e=>{
  else if(e.target.id==='gk'){consent=e.target.checked}
 });
 gate.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fp2'){e.preventDefault();doForce();return}
- if(e.key==='Enter'&&e.target.id==='gp'){e.preventDefault();snap();(mode==='adm'||mode==='por'||mode==='morin'?doIn:doReg)()}});
+ if(e.key==='Enter'&&e.target.id==='gp'){e.preventDefault();snap();(mode==='morreg'?doReg:doIn)()}});
 onAuthStateChanged(auth,async u=>{
  if(signing)return;
- if(!u){if(mode==='load')mode='home';draw();return}
+ if(!u){if(mode==='load')mode='login';draw();return}
  await proceed(u);
 });
 
