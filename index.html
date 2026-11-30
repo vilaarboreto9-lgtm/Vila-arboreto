@@ -1221,7 +1221,7 @@ function pfView(){
 <script>
 
 USERS.portaria={nome:'Portaria',ap:'portaria',cargo:'Portaria',tmp:''};
-var AC={tab:'acc',form:false,tipo:'veiculo',msg:'',mine:[],all:[],chats:[],msgs:[],thread:null,threadMeta:null,myMeta:null,unsubT:null,unsubM:null};
+var AC={tab:'acc',form:false,tipo:'veiculo',msg:'',mine:[],myMsgs:[],all:[],chats:[],msgs:[],thread:null,threadMeta:null,myMeta:null,unsubT:null,unsubM:null};
 var PV={res:null,msg:''};
 var TIPOS={visita:'Visitante (a pé)',veiculo:'Visitante com veículo',prestador:'Prestador de serviço'};
 var AST={aguardando:['⏳ Aguardando a portaria','#c98a00'],confirmado:['⏳ Confirmado: a portaria vai enviar o código','#c98a00'],enviado:['✅ Código liberado','#14573a'],usado:['Entrada liberada','#5d6b62'],recusado:['Recusado pela portaria','#b3151b']};
@@ -1247,17 +1247,16 @@ function chatBox(msgs,me){
 }
 /* ---------- morador ---------- */
 function accView(){
- if(window.ME&&window.ME.role!=='morador')return '<h2>Controle de Acesso</h2><p class="note">Esta tela é usada pelos moradores. Para ver e atender os pedidos, abra a aba Portaria.</p>';
- var h='<h2>Controle de Acesso</h2><div class="chips" style="margin-bottom:10px"><button class="chip'+(AC.tab==='acc'?' on':'')+'" data-atab="acc">Acessos</button><button class="chip'+(AC.tab==='chat'?' on':'')+'" data-atab="chat">Chat com a portaria'+(AC.myMeta&&AC.myMeta.unreadM?' ●':'')+'</button></div>';
+  var h='<h2>Controle de Acesso</h2><div class="chips" style="margin-bottom:10px"><button class="chip'+(AC.tab==='acc'?' on':'')+'" data-atab="acc">Acessos</button><button class="chip'+(AC.tab==='chat'?' on':'')+'" data-atab="chat">Chat com a portaria'+(AC.myMeta&&AC.myMeta.unreadM?' ●':'')+'</button></div>';
  if(AC.tab==='chat'){
-  return h+'<div id="cm">'+chatBox(AC.msgs,'morador')+'</div><div class="abar"><input id="rci" placeholder="Escreva para a portaria…" autocomplete="off"><button data-act="ac-csend" aria-label="Enviar">➤</button></div>';
+  return h+'<div id="cm">'+chatBox(AC.myMsgs,'morador')+'</div><div class="abar"><input id="rci" placeholder="Escreva para a portaria…" autocomplete="off"><button data-act="ac-csend" aria-label="Enviar">➤</button></div>';
  }
  if(AC.form){
   var ve=AC.tipo==='veiculo';
   h+='<div class="box"><label for="ak">Tipo de acesso</label><select id="ak">'+Object.keys(TIPOS).map(function(k){return '<option value="'+k+'"'+(AC.tipo===k?' selected':'')+'>'+TIPOS[k]+'</option>'}).join('')+'</select><label for="av">Nome do visitante ou prestador</label><input id="av" maxlength="60" autocomplete="off">'+(ve?'<label for="amo">Modelo do carro</label><input id="amo" maxlength="40" placeholder="Ex.: Onix"><label for="aco">Cor</label><input id="aco" maxlength="20" placeholder="Ex.: Prata"><label for="apl">Placa</label><input id="apl" maxlength="10" autocapitalize="characters" placeholder="ABC1D23">':'')+'<label for="ao">Dia e horário previstos (opcional)</label><input id="ao" maxlength="60" placeholder="Ex.: Hoje, 19h"><button class="gold" data-act="ac-send">Enviar para a portaria</button><button class="back" data-act="ac-form" style="width:100%;margin-top:6px">Cancelar</button></div>';
  }else h+='<button class="gold" data-act="ac-form" style="margin-top:0">+ Novo acesso</button>';
  if(AC.msg)h+='<p class="note">'+esc(AC.msg)+'</p>';
- var L=AC.mine.slice().sort(function(a,b){return b.ts-a.ts});
+ var L=(window.ME&&window.ME.role==='adm'?AC.all.filter(function(x){return x.uid===AU.cid}):AC.mine).slice().sort(function(a,b){return b.ts-a.ts});
  h+='<div class="cat">Meus acessos</div>';
  if(!L.length)h+='<p class="note">Nenhum acesso pedido ainda.</p>';
  L.forEach(function(x){
@@ -1273,7 +1272,7 @@ async function aSend(){
  if(!nome){AC.msg='Escreva o nome do visitante ou do prestador.';render();return;}
  if(ve&&(!g('amo')||!g('aco')||!g('apl'))){AC.msg='Informe o modelo, a cor e a placa do carro.';render();return;}
  var me=window.ME||{};
- var d={uid:AU.cid,nome:me.nome||'',apto:me.apto||'',tipo:tp,visitante:nome,modelo:ve?g('amo'):'',cor:ve?g('aco'):'',placa:ve?g('apl').toUpperCase():'',obs:g('ao'),status:'aguardando',ts:Date.now()};
+ var d={uid:AU.cid,nome:me.nome||(st.user?st.user.nome+' (teste)':'Teste'),apto:me.apto||'Teste',tipo:tp,visitante:nome,modelo:ve?g('amo'):'',cor:ve?g('aco'):'',placa:ve?g('apl').toUpperCase():'',obs:g('ao'),status:'aguardando',ts:Date.now()};
  try{await AU.db.doc('acessos/a'+Date.now()+Math.floor(Math.random()*1000)).set(d);AC.form=false;AC.msg='Enviado! A portaria vai confirmar.';}
  catch(e){AC.msg='Não foi possível enviar. Tente de novo.';}
  render();
@@ -1283,8 +1282,8 @@ async function cSendM(){
  var i=document.getElementById('rci'),t=i?i.value.trim():'';if(!t||!AU.db||!AU.cid)return;i.value='';
  var me=window.ME||{},now=Date.now();
  try{
-  await AU.db.doc('chats/'+AU.cid+'/msgs/m'+now+Math.floor(Math.random()*1000)).set({de:'morador',nome:me.nome||'',t:t,ts:now});
-  await AU.db.doc('chats/'+AU.cid).set({nome:me.nome||'',apto:me.apto||'',lastText:t,lastFrom:'morador',ts:now,unreadP:true,unreadM:false});
+  await AU.db.doc('chats/'+AU.cid+'/msgs/m'+now+Math.floor(Math.random()*1000)).set({de:'morador',nome:me.nome||(st.user?st.user.nome+' (teste)':'Teste'),t:t,ts:now});
+  await AU.db.doc('chats/'+AU.cid).set({nome:me.nome||(st.user?st.user.nome+' (teste)':'Teste'),apto:me.apto||'Teste',lastText:t,lastFrom:'morador',ts:now,unreadP:true,unreadM:false});
  }catch(e){AC.msg='Não foi possível enviar a mensagem.';render();}
 }
 /* ---------- portaria ---------- */
@@ -1385,7 +1384,7 @@ document.getElementById('app').addEventListener('keydown',function(e){
     if(!uid)return;
     db.collection('acessos').where('uid','==',uid).onSnapshot(function(sn){AC.mine=sn.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(st.sc==='acc')render()},function(){});
     db.doc('chats/'+uid).onSnapshot(function(sn){AC.myMeta=sn.exists?sn.data():null;if(st.sc==='acc'||st.sc==='mhome')render()},function(){});
-    db.collection('chats/'+uid+'/msgs').orderBy('ts','asc').onSnapshot(function(sn){AC.msgs=sn.docs.map(function(d){return d.data()});var i=document.getElementById('rci');if(st.sc==='acc'&&!(i&&i.value))render();if(st.sc==='acc'&&AC.tab==='chat')markM()},function(){});
+    db.collection('chats/'+uid+'/msgs').orderBy('ts','asc').onSnapshot(function(sn){AC.myMsgs=sn.docs.map(function(d){return d.data()});var i=document.getElementById('rci');if(st.sc==='acc'&&!(i&&i.value))render();if(st.sc==='acc'&&AC.tab==='chat')markM()},function(){});
    });
   }
  }).catch(function(){});
@@ -1480,6 +1479,21 @@ window.__onMe=(function(prev){return function(me){
   if(role==='concierge'||role==='adm'){
    db.collection('encomendas').orderBy('ts','desc').limit(3000).onSnapshot(function(sn){CN.items=sn.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(st.sc==='cdia'||st.sc==='cmes')render()},function(){});
   }
+ }).catch(function(){});
+})();
+
+</script>
+<script>
+
+(function(){
+ if(!(window.claude&&claude.use))return;
+ claude.use('db').then(function(db){
+  if(!db||!(window.ME&&window.ME.role==='adm'))return;
+  claude.use('user').then(function(u){return u&&u.id()}).then(function(uid){
+   if(!uid)return;
+   db.doc('chats/'+uid).onSnapshot(function(sn){AC.myMeta=sn.exists?sn.data():null;if(st.sc==='acc')render()},function(){});
+   db.collection('chats/'+uid+'/msgs').orderBy('ts','asc').onSnapshot(function(sn){AC.myMsgs=sn.docs.map(function(d){return d.data()});var i=document.getElementById('rci');if(st.sc==='acc'&&!(i&&i.value))render();if(st.sc==='acc'&&AC.tab==='chat')markM()},function(){});
+  });
  }).catch(function(){});
 })();
 
