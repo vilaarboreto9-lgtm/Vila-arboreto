@@ -1432,13 +1432,13 @@ async function cReg(){
  if(!CN.sel){CN.msg='Escolha o bloco.';render();return;}
  if(!(q>0)){CN.msg='Digite quantas encomendas foram entregues.';render();return;}
  if(q>999){CN.msg='Número muito grande. Confira o que digitou.';render();return;}
- if(!AU.db){CN.msg='Sem conexão com o servidor.';render();return;}
+ if(!AU.db){CN.msg='Sem conexão com o servidor. Feche e abra o app de novo.';render();return;}
  var di=((document.getElementById('cd')||{}).value||CN.date||todayISO()),now=Date.now();
  try{
   await AU.db.doc('encomendas/e'+now+Math.floor(Math.random()*1000)).set({bloco:CN.sel,qtd:q,ts:now,dia:di,por:st.user?st.user.nome:''});
   audit('Concierge','Registrou encomendas',CN.sel+': '+q+' ('+dBR(di)+')');
   CN.msg='Registrado: '+q+(q>1?' encomendas':' encomenda')+' para '+CN.sel+'.';CN.expr='';CN.sel=null;CN.date='';CN.form=false;
- }catch(e){CN.msg='Não foi possível registrar. Tente de novo.';}
+ }catch(e){var cd=(e&&e.code)||'erro';CN.msg=(cd==='permission-denied'?'Sem permissão para gravar: as regras do Firebase ainda não foram atualizadas com a parte das encomendas. Avise a administração.':'Não foi possível registrar ('+cd+'). O número continua na tela: tente de novo.');}
  render();
 }
 async function cDel(id){
