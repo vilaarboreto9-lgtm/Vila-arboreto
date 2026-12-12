@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vila Arboreto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#0b3d24">
@@ -95,6 +98,59 @@ details p{margin:8px 0 0;font-size:14px;color:var(--mu);line-height:1.45}
 .gb{width:100%;margin-top:14px;padding:13px;border:1px solid var(--au3);border-radius:30px;background:linear-gradient(#f3dd88,var(--au) 55%,var(--au3));color:var(--g);font-weight:700;font-size:16px}
 .gl{display:block;width:100%;background:none;border:0;color:var(--g);padding:10px;font-size:14px;text-decoration:underline}
 .gm{color:#b3151b;text-align:center;font-size:14px}.gn{text-align:center;color:var(--mu)}
+/* ===== Manual dos Moradores (livro de post-its) — estilos restritos a .bk ===== */
+.bk{position:fixed;inset:0;z-index:80;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--tx);--mesa:#1f5c63;--paper:#fbfcfb;--tx:#1d3138;--tx2:#51666d;--ln:#dbe5e4;--st1:#eef3f2;--st2:#e3ecea;--st3:#d6e2e0;--back:#f0f4f3}
+@media (prefers-color-scheme:dark){.bk{--mesa:#0f2a2e;--paper:#1b2b2f;--tx:#eaf3f2;--tx2:#a6bbbe;--ln:#304549;--st1:#223539;--st2:#1b2b2f;--st3:#142225;--back:#15242a}}
+.bk *,.bk *::before,.bk *::after{box-sizing:border-box}
+.bk-desk{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 8%,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),var(--mesa);padding:calc(14px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));display:flex;flex-direction:column}
+.bk-book{position:relative;flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;perspective:2200px}
+.bk-page{position:absolute;left:0;top:0;right:20px;bottom:20px;transform-origin:left center;transform-style:preserve-3d}
+.bk-front,.bk-back{position:absolute;inset:0;border-radius:6px 18px 18px 6px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.bk-front{background-color:var(--paper);background-image:radial-gradient(var(--ln) 1.2px,transparent 1.6px);background-size:22px 22px;border-left:10px solid var(--sc);box-shadow:6px 6px 0 -1px var(--st1),12px 12px 0 -2px var(--st2),18px 18px 0 -3px var(--st3),0 22px 34px rgba(0,0,0,.32);overflow:hidden}
+.bk-back{transform:rotateY(180deg);background-color:var(--back);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 1px,transparent 1px 9px);box-shadow:inset 8px 0 14px rgba(0,0,0,.12)}
+.bk-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 16px 24px}
+.bk-page.pend .bk-scroll,.bk-page.pend .bk-mark{opacity:0}
+.bk-mark{position:absolute;z-index:6;top:-2px;right:22px;width:22px;height:48px;background:#c8504f;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));pointer-events:none}
+.bk-shade{position:absolute;z-index:7;inset:0;pointer-events:none;opacity:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.12) 60%,rgba(0,0,0,.4))}
+.bk-top{position:sticky;top:0;z-index:5;padding:14px 0 10px;background:linear-gradient(var(--paper) 72%,rgba(0,0,0,0))}
+.bk-voltar{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:16px;color:#fff;background:var(--sc);border:0;border-radius:999px;padding:8px 18px 8px 14px;box-shadow:0 3px 0 rgba(0,0,0,.2);cursor:pointer}
+.bk-voltar:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.bk-front:focus{outline:none}
+.bk-voltar:focus-visible,.bk-it:focus-visible{outline:3px solid var(--tx);outline-offset:3px}
+.bk-ico{width:54px;height:54px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:28px;background:rgba(var(--rgb),.22);transform:rotate(-4deg)}
+.bk-head{display:flex;align-items:center;gap:14px;margin:6px 0 10px}
+.bk-head h1,.bk-cover h1{font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:30px;line-height:1.08;margin:0;color:var(--tx)}
+.bk-cover .bk-ico{margin-top:6px}
+.bk-cover h1{font-size:34px;margin:12px 0 4px}
+.bk-sub,.bk-lead{font-size:16.5px;line-height:1.45;color:var(--tx2);margin:0 0 4px}
+.bk-lead{color:var(--tx);font-weight:600;font-size:17px}
+.bk-tip{font-size:13.5px;color:var(--tx2);margin:6px 0 0;font-weight:600}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(112px,calc((100% - 20px)/3)),1fr));gap:12px 10px;margin-top:16px;padding:4px 2px}
+.bk-it{aspect-ratio:1/1;position:relative;overflow:hidden;border:0;padding:14px 6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#1d3138;border-radius:2px 2px 16px 2px;background:var(--bg);box-shadow:0 3px 8px rgba(0,0,0,.2);transition:transform .22s ease,box-shadow .22s ease;font-family:'Caveat','Segoe Print',cursive;font-weight:700;font-size:18px;line-height:1.04;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bk-it::before{content:'';position:absolute;left:0;right:0;top:0;height:9px;background:var(--bar)}
+.bk-it::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 46%);pointer-events:none}
+.bk-it .em{font-size:26px;line-height:1;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.bk-it:nth-child(3n+1){transform:rotate(-2deg)}.bk-it:nth-child(3n+2){transform:rotate(1.6deg)}.bk-it:nth-child(3n+3){transform:rotate(-.8deg)}
+.bk-it:hover,.bk-it:active,.bk-it:focus-visible{transform:translateY(-4px) rotate(0) scale(1.03);box-shadow:0 10px 18px rgba(0,0,0,.26)}
+.bk-big{position:relative;width:100%;max-width:380px;margin:30px auto 0;padding:34px 22px 28px;text-align:center;color:#1d3138;background:var(--bg);border-radius:2px 2px 22px 2px;box-shadow:0 8px 22px rgba(0,0,0,.25);transform:rotate(-1.2deg)}
+.bk-big::before{content:'';position:absolute;top:-14px;left:50%;width:104px;height:28px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.62);border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.bk-big::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 46%);pointer-events:none}
+.bk-big .em{font-size:46px;line-height:1;display:block;margin-bottom:6px;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.bk-big h2{font-family:'Caveat','Segoe Print',cursive;font-weight:700;font-size:36px;line-height:1;margin:0 0 12px}
+.bk-big .f{font-weight:700;font-size:17px;line-height:1.4;margin:0 0 12px}
+.bk-big .e{font-weight:400;font-size:15.5px;line-height:1.5;margin:0}
+.bk-foot{text-align:center;font-size:12.5px;color:var(--tx2);border-top:1px dashed var(--ln);margin:26px 0 0;padding-top:12px}
+.bk-page.flipout{animation:bkOut .9s cubic-bezier(.5,.05,.2,1) forwards}
+.bk-page.flipin{animation:bkIn .9s cubic-bezier(.5,.05,.2,1) both}
+.bk-page.flipout .bk-shade{animation:bkShadeIn .9s ease-in forwards}
+.bk-page.flipin .bk-shade{animation:bkShadeOut .9s ease-out both}
+.bk-page.show{animation:bkShow .35s ease both}
+@keyframes bkOut{0%{transform:rotateY(0);opacity:1}97%{opacity:1}100%{transform:rotateY(-172deg);opacity:0;visibility:hidden}}
+@keyframes bkIn{0%{transform:rotateY(-172deg)}100%{transform:rotateY(0)}}
+@keyframes bkShadeIn{from{opacity:0}to{opacity:1}}
+@keyframes bkShadeOut{from{opacity:1}to{opacity:0}}
+@keyframes bkShow{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bk-page.flipout,.bk-page.flipin,.bk-page.show,.bk-page.flipout .bk-shade,.bk-page.flipin .bk-shade{animation:none}.bk-it{transition:none}}
 </style>
 </head>
 <body>
@@ -790,6 +846,7 @@ app.addEventListener('click',function(e){
  var el=e.target.closest('[data-go],[data-role],[data-act],[data-task],[data-vid],[data-fdel],[data-pdel],[data-ech],[data-tvi],[data-tvdel],[data-gdel],[data-ktask],[data-kdel],[data-qans],[data-qdis],[data-qdel],[data-mdel],[data-medit],[data-mtp],[data-rdel],[data-rok],[data-rno],[data-xdel],[data-atab],[data-pconf],[data-pref],[data-psend],[data-pliber],[data-pthr],[data-cbl],[data-ck],[data-cdel],[data-cm]');
  if(!el)return;
  if(el.dataset.role){if(window.ME&&(window.ME.role==='portaria'||window.ME.role==='concierge')){return;}if((el.dataset.role==='adm'||el.dataset.role==='por'||el.dataset.role==='con')&&window.ME&&window.ME.role==='morador'){return;}if(el.dataset.role==='adm'&&!st.user){LG.msg='';st.sc='login';}else{st.role=el.dataset.role;st.sc=st.role==='adm'?'adm':st.role==='por'?'pacc':st.role==='con'?'cdia':'mhome';}}
+ else if(el.dataset.go==='faq'){openBook();return;}
  else if(el.dataset.go){st.sc=el.dataset.go;if(st.sc==='splash'){st.role=null;M=[];}}
  else if(el.dataset.vid!==undefined){st.cur=+el.dataset.vid;}
  else if(el.dataset.task!==undefined){var t=D.tasks[+el.dataset.task];t.ok=!t.ok;}
@@ -1496,6 +1553,127 @@ window.__onMe=(function(prev){return function(me){
   });
  }).catch(function(){});
 })();
+
+</script>
+<script>
+/* ===== Manual dos Moradores: livro digital com post-its ===== */
+var BK_COLORS=['#2f8f83','#5b6fd6','#e08a2e','#c8504f','#8a5bb8','#3d7fc4','#4a9b4f'];
+var BK_SUBJECTS=[
+ ['♻️','Lixo e reciclagem','Um condomínio limpo começa com pequenos gestos de cada morador.',[
+  ['🛍️','Sacos bem fechados','Sacos bem fechados mantêm os corredores limpos e sem cheiro.','Feche o saco com um nó firme antes de levar até a lixeira. Assim o lixo não vaza e quem passa depois agradece.'],
+  ['♻️','Separar recicláveis','Separar papel, plástico, vidro e metal dá uma nova vida aos materiais.','Use as lixeiras de coleta seletiva e deixe as embalagens limpas e secas, sempre que possível.'],
+  ['📦','Caixas dobradas','Caixas dobradas ocupam menos espaço e deixam a lixeira com lugar para todos.','Desmonte as caixas de papelão e dobre antes de descartar. Sobra espaço para todos os vizinhos.'],
+  ['🕒','Dias da coleta','Conhecer os dias de coleta ajuda a manter tudo em ordem.','Os dias e horários ficam combinados com a administração. Em caso de dúvida, é só perguntar na portaria.'],
+  ['🪑','Itens grandes','Móveis e objetos grandes merecem um cuidado especial no descarte.','Combine com a administração a melhor forma de descartar esses itens, sem atrapalhar as áreas de circulação.']]],
+ ['🤫','Silêncio e convivência','Um lar tranquilo é feito de respeito e boa vontade entre vizinhos.',[
+  ['🌙','Horário de silêncio','O horário de silêncio garante o descanso de todas as famílias.','O período de silêncio está descrito no regimento interno. Respeitá-lo é um carinho com quem mora ao lado.'],
+  ['🎵','Som no ponto certo','Música e TV em volume moderado deixam a convivência leve.','Se quiser aumentar o som em uma ocasião especial, avisar os vizinhos antes é uma gentileza que faz diferença.'],
+  ['👟','Passos leves','Passos leves e portas fechadas com cuidado ajudam quem mora embaixo.','Pequenos cuidados, como tapetes e protetores nos móveis, diminuem muito o barulho.'],
+  ['🎉','Festas combinadas','Comemorações ficam ainda melhores quando os vizinhos são avisados.','Para festas em áreas comuns, combine antes com a administração. Todos aproveitam melhor.'],
+  ['💬','Conversa gentil','Uma conversa gentil resolve quase tudo entre vizinhos.','Se algo incomodar, converse com educação ou procure a administração. O diálogo mantém a boa convivência.']]],
+ ['🏊','Áreas comuns','Os espaços compartilhados são de todos, e cuidar deles deixa tudo mais gostoso.',[
+  ['📅','Reservas','Reservar com antecedência garante que o seu momento seja tranquilo.','Faça a reserva pelo canal indicado pela administração e confirme o horário combinado.'],
+  ['🧼','Deixar como achou','Deixar o espaço limpo e organizado é um presente para o próximo morador.','Ao terminar, recolha o que usou e avise a administração se notar algo que precise de reparo.'],
+  ['🧒','Crianças acompanhadas','Crianças acompanhadas por um adulto brincam com mais segurança.','Um adulto por perto ajuda nas brincadeiras e no cuidado com os espaços e com os outros moradores.'],
+  ['🌳','Jardins e árvores','Os jardins da Vila ficam lindos com o carinho de todos.','Cuidar das plantas e dos espaços verdes mantém o condomínio agradável para todo mundo.'],
+  ['🕑','Horários de uso','Respeitar os horários de uso garante equilíbrio entre os moradores.','Cada área tem seus horários de funcionamento. A administração informa e atualiza sempre que preciso.']]],
+ ['🚗','Garagem e vagas','Cada carro no seu lugar deixa a garagem segura e organizada.',[
+  ['🅿️','Cada um na sua vaga','Estacionar na própria vaga mantém a garagem organizada para todos.','Use sempre a vaga da sua unidade e deixe o carro bem posicionado, dentro das marcações.'],
+  ['🛣️','Passagem livre','Passagens livres permitem que todos entrem e saiam com tranquilidade.','Deixe as áreas de circulação e as saídas de emergência desimpedidas.'],
+  ['🚶','Velocidade calma','Dirigir devagar na garagem protege pedestres e crianças.','Reduza a velocidade, use os faróis em locais escuros e redobre a atenção nas curvas.'],
+  ['🤝','Vagas de visitantes','As vagas de visitantes acolhem quem vem nos ver.','Use esses espaços para quem está de passagem, combinando com a portaria quando for preciso.'],
+  ['🔧','Carro bem cuidado','Veículos bem cuidados evitam vazamentos e sujeira na garagem.','Se notar vazamento de óleo ou outro problema, avise a administração para cuidarmos juntos.']]],
+ ['🐶','Animais de estimação','Nossos pets são parte da família, e a Vila acolhe todos com carinho.',[
+  ['🦮','Passeio com guia','A guia mantém o pet seguro e deixa todos tranquilos.','Passeie com o seu animal de guia nas áreas comuns, com uma coleira adequada ao porte dele.'],
+  ['🧻','Saquinhos pet','Recolher os dejetos mantém os espaços limpos para todos.','Leve sempre um saquinho durante o passeio e descarte no local indicado.'],
+  ['🛗','No elevador','No elevador, o pet bem acomodado deixa a viagem confortável para todos.','Mantenha o animal perto de você e, se houver opção, escolha o elevador mais vazio.'],
+  ['🐾','Pets tranquilos','Pets calmos e bem cuidados ajudam na boa convivência.','Passeios e brincadeiras regulares ajudam o animal a ficar tranquilo. Se precisar de apoio, converse com a administração.'],
+  ['💉','Saúde em dia','Vacinas e visitas ao veterinário em dia protegem todos os pets da Vila.','Manter a carteirinha de vacinação atualizada cuida do seu pet e também dos vizinhos.']]],
+ ['🛠️','Obras e mudanças','Reformas e mudanças ficam mais leves quando são combinadas com antecedência.',[
+  ['📋','Avisar a administração','Avisar a administração antes facilita o planejamento de todos.','Informe a data e o tipo de obra ou mudança para combinarmos o melhor jeito de fazer.'],
+  ['⏰','Horários combinados','Obras em horários combinados respeitam o descanso dos vizinhos.','A administração informa os horários indicados para barulho e movimentação.'],
+  ['🛗','Elevador reservado','Reservar o elevador de serviço torna a mudança mais rápida e organizada.','Combine o horário com a portaria para que ninguém fique esperando.'],
+  ['🧱','Entulho no lugar certo','Descartar o entulho do jeito certo mantém o condomínio limpo.','Combine com a administração a melhor forma de retirar o entulho, mantendo as áreas comuns limpas.'],
+  ['🪪','Prestadores identificados','Prestadores identificados deixam a entrada rápida e segura.','Informe à portaria os dados de quem fará o serviço antes da chegada.']]],
+ ['🛂','Portaria e visitas','A portaria cuida da segurança e recebe os seus convidados com atenção.',[
+  ['📲','Avise pelo app','Cadastrar a visita pelo aplicativo deixa a entrada rápida e segura.','Em Controle de Acesso, informe o visitante, e a portaria confirma e envia o código.'],
+  ['🔢','Código do visitante','O código gerado é a chave para o visitante entrar.','Passe o código ao seu convidado. Ele o informa na triagem, e o código vale uma vez só.'],
+  ['🚘','Visitante com carro','Informar o modelo, a cor e a placa agiliza a chegada de quem vem de carro.','Preencha esses dados ao cadastrar a visita para a portaria conferir com tranquilidade.'],
+  ['💬','Fale com a portaria','O chat do aplicativo aproxima você da portaria.','Use o chat em Controle de Acesso para tirar dúvidas ou combinar detalhes da visita.'],
+  ['📦','Encomendas','As encomendas chegam em segurança com a ajuda do concierge.','Se estiver aguardando algo, avise a portaria. O concierge organiza e entrega por bloco.']]]
+];
+var MB={open:false,lvl:0,sub:-1,det:-1,busy:false,pend:false,el:null,cur:null,data:null};
+function bkHex(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function bkMix(c,w,base){var a=bkHex(c),b=bkHex(base);return 'rgb('+a.map(function(v,i){return Math.round(v*w+b[i]*(1-w))}).join(',')+')'}
+function bkData(){
+ var d=BK_SUBJECTS.slice();
+ try{(MN&&MN.items||[]).forEach(function(c){d.push(['📌',c.t,'Orientação da administração.',[['📌',c.t,c.t,c.d]]])})}catch(e){}
+ return d;
+}
+function bkPostit(c,em,t,attrs){return '<button class="bk-it" '+attrs+' style="--bg:'+bkMix(c,.26,'#fffbe0')+';--bar:rgba('+bkHex(c).join(',')+',.55)"><span class="em" aria-hidden="true">'+em+'</span><span>'+esc(t)+'</span></button>'}
+function bkPageHTML(lvl,sub,det){
+ var D=MB.data,ci=Math.max(sub,0)%7,c=lvl===0?BK_COLORS[0]:BK_COLORS[ci],rgb=bkHex(c).join(','),body='';
+ var top='<div class="bk-top"><button class="bk-voltar" type="button" data-bk="back" aria-label="Voltar">← Voltar</button></div>';
+ var foot='<p class="bk-foot">Vila Arboreto · Manual dos Moradores</p>';
+ if(lvl===0){
+  body='<div class="bk-cover"><div class="bk-ico" aria-hidden="true">📘</div><h1>Manual dos Moradores</h1><p class="bk-sub">Tudo para viver bem na Vila Arboreto, em post-its fáceis de achar.</p><div class="bk-grid">'+D.map(function(s,i){return bkPostit(BK_COLORS[i%7],s[0],s[1],'data-bk="sub" data-i="'+i+'"')}).join('')+'</div></div>';
+ }else if(lvl===1){
+  var s=D[sub];
+  body='<div class="bk-head"><div class="bk-ico" aria-hidden="true">'+s[0]+'</div><h1>'+esc(s[1])+'</h1></div><p class="bk-lead">'+esc(s[2])+'</p><p class="bk-tip">Toque em um post-it para ver os detalhes</p><div class="bk-grid">'+s[3].map(function(p,j){return bkPostit(BK_COLORS[(sub+j)%7],p[0],p[1],'data-bk="pt" data-i="'+j+'"')}).join('')+'</div>';
+ }else{
+  var s2=D[sub],p=s2[3][det],pc=BK_COLORS[(sub+det)%7];
+  body='<div class="bk-big" style="--bg:'+bkMix(pc,.26,'#fffbe0')+'"><span class="em" aria-hidden="true">'+p[0]+'</span><h2>'+esc(p[1])+'</h2><p class="f">'+esc(p[2])+'</p><p class="e">'+esc(p[3])+'</p></div>';
+ }
+ return '<div class="bk-page" style="--sc:'+c+';--rgb:'+rgb+'"><div class="bk-front"><div class="bk-scroll">'+top+body+foot+'</div><div class="bk-mark" aria-hidden="true"></div><div class="bk-shade"></div></div><div class="bk-back"></div></div>';
+}
+function bkMake(lvl,sub,det){var w=document.createElement('div');w.innerHTML=bkPageHTML(lvl,sub,det);return w.firstChild}
+function bkReduced(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+function bkFocus(pg){var f=pg.querySelector('.bk-front');if(f){f.setAttribute('tabindex','-1');try{f.focus({preventScroll:true})}catch(e){}}}
+function openBook(){
+ if(MB.open)return;
+ MB.data=bkData();MB.open=true;MB.lvl=0;MB.sub=-1;MB.det=-1;MB.busy=false;MB.pend=false;
+ var el=document.createElement('div');el.className='bk';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Manual dos Moradores');
+ el.innerHTML='<div class="bk-desk"><div class="bk-book" id="bkb"></div></div>';
+ document.body.appendChild(el);MB.el=el;
+ var pg=bkMake(0,-1,-1);pg.classList.add('show');el.querySelector('#bkb').appendChild(pg);MB.cur=pg;
+ try{history.pushState({bk:0},'')}catch(e){}
+ el.addEventListener('click',function(e){
+  var b=e.target.closest('[data-bk]');if(!b)return;
+  var k=b.dataset.bk;
+  if(k==='back')bkVoltar();
+  else if(k==='sub')bkForward(1,+b.dataset.i,-1);
+  else if(k==='pt')bkForward(2,MB.sub,+b.dataset.i);
+ });
+ bkFocus(pg);
+}
+function bkVoltar(){if(!MB.open||MB.busy)return;try{history.back()}catch(e){bkBack()}}
+function bkForward(lvl,sub,det){
+ if(MB.busy)return;
+ try{history.pushState({bk:lvl},'')}catch(e){}
+ var box=MB.el.querySelector('#bkb'),old=MB.cur,nx=bkMake(lvl,sub,det);
+ MB.lvl=lvl;MB.sub=sub;MB.det=det;
+ if(bkReduced()){box.appendChild(nx);old.remove();MB.cur=nx;bkFocus(nx);return;}
+ MB.busy=true;nx.classList.add('pend');nx.style.zIndex=1;old.style.zIndex=2;
+ box.insertBefore(nx,old);old.classList.remove('show');old.classList.add('flipout');
+ setTimeout(function(){old.remove();nx.classList.remove('pend');nx.classList.add('show');MB.cur=nx;MB.busy=false;bkFocus(nx);if(MB.pend){MB.pend=false;bkBack()}},930);
+}
+function bkBack(){
+ if(!MB.open)return;
+ if(MB.busy){MB.pend=true;return;}
+ if(MB.lvl===0){bkClose();return;}
+ var lvl=MB.lvl-1,sub=lvl===0?-1:MB.sub,box=MB.el.querySelector('#bkb'),old=MB.cur,pv=bkMake(lvl,sub,-1);
+ MB.lvl=lvl;MB.sub=sub;MB.det=-1;
+ if(bkReduced()){box.appendChild(pv);old.remove();MB.cur=pv;bkFocus(pv);return;}
+ MB.busy=true;pv.style.zIndex=3;old.style.zIndex=1;pv.classList.add('flipin');box.appendChild(pv);
+ setTimeout(function(){old.remove();pv.classList.remove('flipin');MB.cur=pv;MB.busy=false;bkFocus(pv);if(MB.pend){MB.pend=false;bkBack()}},930);
+}
+function bkClose(){
+ if(MB.el){MB.el.remove();MB.el=null}
+ MB.open=false;MB.cur=null;MB.busy=false;MB.pend=false;
+ try{var m=document.querySelector('#app .nav button, #app main');}catch(e){}
+}
+window.addEventListener('popstate',function(){if(MB.open)bkBack()});
+document.addEventListener('keydown',function(e){if(MB.open&&e.key==='Escape'){e.preventDefault();bkVoltar()}});
 
 </script>
 <script type="module">
